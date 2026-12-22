@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import songUrl from '../music/Alfaaz Song Download.mp3'
 import { Canvas } from '@react-three/fiber'
 import languages from './utils/languageData.json'
 import { loadFonts } from './utils/fonts'
@@ -41,6 +42,30 @@ export default function App() {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [])
+
+  // Music: starts with the animation and restarts on every replay (R).
+  // Browsers block sound until the user interacts, so if autoplay is refused
+  // the song starts on the first click / tap / key press.
+  const audioRef = useRef(null)
+  useEffect(() => {
+    if (!data) return
+    if (!audioRef.current) {
+      audioRef.current = new Audio(songUrl)
+      audioRef.current.loop = true
+      audioRef.current.volume = 0.8
+    }
+    const audio = audioRef.current
+    audio.currentTime = 0
+    const events = ['pointerdown', 'keydown', 'touchstart']
+    const unlock = () => {
+      events.forEach((e) => window.removeEventListener(e, unlock))
+      audio.play().catch(() => {})
+    }
+    audio.play().catch(() => events.forEach((e) => window.addEventListener(e, unlock)))
+    return () => events.forEach((e) => window.removeEventListener(e, unlock))
+  }, [data, playId])
+
+  useEffect(() => () => audioRef.current?.pause(), [])
 
   return (
     <Canvas
