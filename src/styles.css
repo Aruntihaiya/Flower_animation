@@ -1,2 +1,17 @@
 html, body, #root { margin: 0; height: 100%; background: #050205; overflow: hidden; }
 canvas { display: block; touch-action: none; }
+
+.replay-hint {
+  position: fixed; left: 50%; bottom: max(22px, env(safe-area-inset-bottom));
+  transform: translate(-50%, 8px);
+  font: 600 15px/1 "lw-latin-full", Georgia, serif; letter-spacing: 0.12em;
+  color: #ffe1ec; text-shadow: 0 0 12px rgba(255, 140, 180, 0.55);
+  opacity: 0; pointer-events: none; user-select: none; white-space: nowrap;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+.replay-hint.show {
+  opacity: 0.75; transform: translate(-50%, 0);
+  transition: opacity 2s ease 1s, transform 2s ease 1s;
+  animation: hint-breathe 3.2s ease-in-out 3s infinite;
+}
+@keyframes hint-breathe { 50% { opacity: 0.4; } }
